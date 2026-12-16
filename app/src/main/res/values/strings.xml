@@ -1,0 +1,26 @@
+<resources>
+    <string name="app_name">TubePulse</string>
+    <string name="tagline">AI YouTube Growth Studio</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="sign_in_subtitle">Unlock Gemini AI video blueprints, CTR title optimization, SEO packs, and your cloud-synced content pipeline.</string>
+    <string name="sign_out">Sign out</string>
+    <string name="nav_studio">Studio</string>
+    <string name="nav_idea_lab">AI Lab</string>
+    <string name="nav_pipeline">Pipeline</string>
+    <string name="nav_coach">AI Coach</string>
+    <string name="channel_setup_title">Channel Profile</string>
+    <string name="edit_channel">Edit Channel</string>
+    <string name="generate_weekly_plan">AI Weekly Plan</string>
+    <string name="add_task">Add Task</string>
+    <string name="save_to_pipeline">Save to Pipeline</string>
+    <string name="saved_to_pipeline">Saved to Pipeline</string>
+    <string name="copy_to_clipboard">Copy</string>
+    <string name="copied_feedback">Copied to clipboard</string>
+    <string name="empty_pipeline_title">Your Video Pipeline is Empty</string>
+    <string name="empty_pipeline_subtitle">Generate a high-CTR video blueprint in AI Lab or add a custom video idea to start tracking from Hook to Publish.</string>
+    <string name="open_ai_lab">Open AI Lab</string>
+    <string name="add_video_plan">New Video</string>
+    <string name="coach_placeholder">Ask your AI YouTube strategist…</string>
+    <string name="send_message">Send</string>
+    <string name="retry">Retry</string>
+</resources>

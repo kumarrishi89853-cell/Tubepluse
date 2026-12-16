@@ -1,0 +1,6 @@
+{
+  "name": "TubePulse",
+  "description": "AI-powered YouTube channel growth studio for video ideas, high-CTR titles, SEO tags, and content planning.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

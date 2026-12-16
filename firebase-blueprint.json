@@ -1,0 +1,204 @@
+{
+  "entities": {
+    "ChannelProfile": {
+      "title": "ChannelProfile",
+      "description": "Creator's YouTube channel positioning, niche, and subscriber growth targets.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the channel owner."
+        },
+        "channelName": {
+          "type": "string",
+          "description": "Name of the YouTube channel (1-60 chars)."
+        },
+        "niche": {
+          "type": "string",
+          "description": "Primary content niche (1-80 chars)."
+        },
+        "targetAudience": {
+          "type": "string",
+          "description": "Target viewer persona (0-120 chars)."
+        },
+        "subscriberGoal": {
+          "type": "integer",
+          "description": "Target subscriber milestone."
+        },
+        "currentSubscribers": {
+          "type": "integer",
+          "description": "Current subscriber count."
+        },
+        "weeklyUploadTarget": {
+          "type": "integer",
+          "description": "Target uploads per week (1-21)."
+        },
+        "primaryChallenge": {
+          "type": "string",
+          "description": "Top growth bottleneck (1-60 chars)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "channelName",
+        "niche",
+        "targetAudience",
+        "subscriberGoal",
+        "currentSubscribers",
+        "weeklyUploadTarget",
+        "primaryChallenge",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VideoPlan": {
+      "title": "VideoPlan",
+      "description": "A planned or AI-generated YouTube video blueprint in the creator's content pipeline.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the owner."
+        },
+        "title": {
+          "type": "string",
+          "description": "Optimized video title (1-140 chars)."
+        },
+        "format": {
+          "type": "string",
+          "enum": ["LONG_FORM", "SHORTS", "LIVE"],
+          "description": "YouTube video format."
+        },
+        "stage": {
+          "type": "string",
+          "enum": ["IDEA", "SCRIPTING", "FILMING", "PUBLISHED"],
+          "description": "Production workflow stage."
+        },
+        "hook": {
+          "type": "string",
+          "description": "Opening 3-15 second retention hook script (0-600 chars)."
+        },
+        "thumbnailConcept": {
+          "type": "string",
+          "description": "Visual composition and overlay text for thumbnail (0-400 chars)."
+        },
+        "seoTags": {
+          "type": "array",
+          "description": "Up to 15 search keywords and tags."
+        },
+        "seoDescription": {
+          "type": "string",
+          "description": "SEO-optimized video description snippet (0-2000 chars)."
+        },
+        "estimatedCtrScore": {
+          "type": "integer",
+          "description": "AI-estimated CTR appeal score (0-100)."
+        },
+        "checklistDone": {
+          "type": "integer",
+          "description": "Completed pre-publish readiness steps (0-10)."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional creator script notes (0-2000 chars)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "format",
+        "stage",
+        "hook",
+        "thumbnailConcept",
+        "seoTags",
+        "seoDescription",
+        "estimatedCtrScore",
+        "checklistDone",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GrowthTask": {
+      "title": "GrowthTask",
+      "description": "Actionable YouTube channel growth and optimization checklist item.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the owner."
+        },
+        "title": {
+          "type": "string",
+          "description": "Action item description (1-140 chars)."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["CTR", "RETENTION", "SEO", "CONSISTENCY", "COMMUNITY"],
+          "description": "Growth lever category."
+        },
+        "impact": {
+          "type": "string",
+          "enum": ["HIGH", "MEDIUM"],
+          "description": "Expected channel growth impact."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the growth task is finished."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "category",
+        "impact",
+        "completed",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/ChannelProfile" },
+      "description": "Per-user YouTube channel profile and subscriber goal."
+    },
+    "/users/{userId}/videoPlans/{planId}": {
+      "schema": { "$ref": "#/entities/VideoPlan" },
+      "description": "Per-user content pipeline of video ideas, hooks, thumbnails, and SEO packs."
+    },
+    "/users/{userId}/growthTasks/{taskId}": {
+      "schema": { "$ref": "#/entities/GrowthTask" },
+      "description": "Per-user weekly growth checklist tasks."
+    }
+  }
+}

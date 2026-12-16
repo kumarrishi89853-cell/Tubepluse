@@ -1,0 +1,178 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidChannelProfile(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.channelName is string && data.channelName.size() >= 1 && data.channelName.size() <= 60 &&
+             data.niche is string && data.niche.size() >= 1 && data.niche.size() <= 80 &&
+             data.targetAudience is string && data.targetAudience.size() <= 120 &&
+             data.subscriberGoal is int && data.subscriberGoal >= 0 && data.subscriberGoal <= 100000000 &&
+             data.currentSubscribers is int && data.currentSubscribers >= 0 && data.currentSubscribers <= 100000000 &&
+             data.weeklyUploadTarget is int && data.weeklyUploadTarget >= 1 && data.weeklyUploadTarget <= 21 &&
+             data.primaryChallenge is string && data.primaryChallenge.size() >= 1 && data.primaryChallenge.size() <= 60;
+    }
+
+    function isValidVideoPlan(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+             data.format in ['LONG_FORM', 'SHORTS', 'LIVE'] &&
+             data.stage in ['IDEA', 'SCRIPTING', 'FILMING', 'PUBLISHED'] &&
+             data.hook is string && data.hook.size() <= 600 &&
+             data.thumbnailConcept is string && data.thumbnailConcept.size() <= 400 &&
+             data.seoTags is list && data.seoTags.size() <= 15 &&
+             (data.seoTags.size() == 0 || data.seoTags[0] is string) &&
+             data.seoDescription is string && data.seoDescription.size() <= 2000 &&
+             data.estimatedCtrScore is int && data.estimatedCtrScore >= 0 && data.estimatedCtrScore <= 100 &&
+             data.checklistDone is int && data.checklistDone >= 0 && data.checklistDone <= 10 &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 2000));
+    }
+
+    function isValidGrowthTask(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+             data.category in ['CTR', 'RETENTION', 'SEO', 'CONSISTENCY', 'COMMUNITY'] &&
+             data.impact in ['HIGH', 'MEDIUM'] &&
+             data.completed is bool;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'channelName', 'niche', 'targetAudience',
+                         'subscriberGoal', 'currentSubscribers', 'weeklyUploadTarget',
+                         'primaryChallenge', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'channelName', 'niche', 'targetAudience',
+                         'subscriberGoal', 'currentSubscribers', 'weeklyUploadTarget',
+                         'primaryChallenge', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       isValidChannelProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidChannelProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'channelName', 'niche', 'targetAudience',
+                         'subscriberGoal', 'currentSubscribers', 'weeklyUploadTarget',
+                         'primaryChallenge', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /videoPlans/{planId} {
+        allow get: if isOwner(userId) && isValidId(planId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(planId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'title', 'format', 'stage', 'hook',
+                           'thumbnailConcept', 'seoTags', 'seoDescription',
+                           'estimatedCtrScore', 'checklistDone', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'title', 'format', 'stage', 'hook',
+                           'thumbnailConcept', 'seoTags', 'seoDescription',
+                           'estimatedCtrScore', 'checklistDone', 'notes', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         isValidVideoPlan(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(planId) &&
+                         isValidVideoPlan(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'stage', 'checklistDone', 'updatedAt'
+                           ]) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'title', 'format', 'stage', 'hook', 'thumbnailConcept',
+                             'seoTags', 'seoDescription', 'estimatedCtrScore',
+                             'checklistDone', 'notes', 'updatedAt'
+                           ])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(planId);
+      }
+
+      match /growthTasks/{taskId} {
+        allow get: if isOwner(userId) && isValidId(taskId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(taskId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'title', 'category', 'impact', 'completed', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'title', 'category', 'impact', 'completed', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         isValidGrowthTask(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(taskId) &&
+                         isValidGrowthTask(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'completed', 'updatedAt'
+                           ]) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'title', 'category', 'impact', 'completed', 'updatedAt'
+                           ])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(taskId);
+      }
+    }
+  }
+}
